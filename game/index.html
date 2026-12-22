@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Cartographer's Study — an escape room</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <div id="title-block">
+      <h1>The Cartographer's Study</h1>
+      <p id="subtitle">One locked room. Three locks. Find your way out.</p>
+    </div>
+    <div id="hud">
+      <div class="hud-chip" title="Time in the room"><span class="hud-label">Time</span><span id="hud-time">0:00</span></div>
+      <div class="hud-chip" title="Things you have tried"><span class="hud-label">Moves</span><span id="hud-moves">0</span></div>
+      <div class="hud-chip" title="Locks opened"><span class="hud-label">Locks</span><span id="hud-locks">0 / 3</span></div>
+      <button id="btn-hint" type="button">Hint</button>
+      <button id="btn-sound" type="button" aria-pressed="true">Sound on</button>
+      <button id="btn-restart" type="button">Restart</button>
+    </div>
+  </header>
+
+  <main id="stage-wrap">
+    <div id="stage">
+      <!-- The room: one frame, drawn as a single SVG scene. -->
+      <svg id="room" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid meet" role="img"
+           aria-label="A lamplit study at night: a window, a grandfather clock, a painting, a wall safe, a bookshelf, a desk and a locked door.">
+        <defs>
+          <linearGradient id="wallGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#27403c"/>
+            <stop offset="0.62" stop-color="#1b2f2c"/>
+            <stop offset="1" stop-color="#12201e"/>
+          </linearGradient>
+          <linearGradient id="floorGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#4a3220"/>
+            <stop offset="1" stop-color="#2a1a0e"/>
+          </linearGradient>
+          <linearGradient id="woodGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#6b4526"/>
+            <stop offset="1" stop-color="#422812"/>
+          </linearGradient>
+          <linearGradient id="doorGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#5a3a20"/>
+            <stop offset="0.5" stop-color="#6e4827"/>
+            <stop offset="1" stop-color="#4c3018"/>
+          </linearGradient>
+          <linearGradient id="nightGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#0b1530"/>
+            <stop offset="0.7" stop-color="#16294f"/>
+            <stop offset="1" stop-color="#1d3a5f"/>
+          </linearGradient>
+          <radialGradient id="lampGlow" cx="0.5" cy="0.5" r="0.5">
+            <stop offset="0" stop-color="#ffd98a" stop-opacity="0.85"/>
+            <stop offset="0.35" stop-color="#ffb85c" stop-opacity="0.38"/>
+            <stop offset="1" stop-color="#ff9a3c" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="moonGlow" cx="0.5" cy="0.5" r="0.5">
+            <stop offset="0" stop-color="#cfe4ff" stop-opacity="0.5"/>
+            <stop offset="1" stop-color="#cfe4ff" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="brassGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#e8c268"/>
+            <stop offset="0.5" stop-color="#b98a34"/>
+            <stop offset="1" stop-color="#8a5f1e"/>
+          </linearGradient>
+          <linearGradient id="ironGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#5c6670"/>
+            <stop offset="0.5" stop-color="#39414a"/>
+            <stop offset="1" stop-color="#232a31"/>
+          </linearGradient>
+          <pattern id="wallpaper" width="46" height="46" patternUnits="userSpaceOnUse">
+            <path d="M23 6 L30 23 L23 40 L16 23 Z" fill="none" stroke="#ffffff" stroke-opacity="0.045"/>
+            <circle cx="23" cy="23" r="2" fill="#ffffff" fill-opacity="0.05"/>
+          </pattern>
+          <radialGradient id="vignette" cx="0.5" cy="0.46" r="0.78">
+            <stop offset="0.62" stop-color="#000000" stop-opacity="0"/>
+            <stop offset="1" stop-color="#000000" stop-opacity="0.42"/>
+          </radialGradient>
+        </defs>
+
+        <!-- walls and floor -->
+        <rect x="0" y="0" width="1280" height="592" fill="url(#wallGrad)"/>
+        <rect x="0" y="0" width="1280" height="592" fill="url(#wallpaper)"/>
+        <rect x="0" y="452" width="1280" height="140" fill="#1a2b27"/>
+        <rect x="0" y="446" width="1280" height="10" fill="#0f1c1a"/>
+        <g stroke="#0f1c1a" stroke-width="3" opacity="0.7">
+          <path d="M120 462 V586 M300 462 V586 M480 462 V586 M660 462 V586 M840 462 V586 M1020 462 V586 M1180 462 V586"/>
+        </g>
+        <rect x="0" y="586" width="1280" height="8" fill="#0c1514"/>
+        <polygon points="0,594 1280,594 1280,720 0,720" fill="url(#floorGrad)"/>
+        <g stroke="#1d1107" stroke-width="3" opacity="0.65">
+          <path d="M60 720 L300 594 M300 720 L470 594 M540 720 L640 594 M790 720 L810 594 M1030 720 L980 594 M1240 720 L1130 594"/>
+          <path d="M0 632 H1280 M0 676 H1280"/>
+        </g>
+        <!-- rug -->
+        <g>
+          <ellipse cx="640" cy="672" rx="330" ry="40" fill="#5e2430"/>
+          <ellipse cx="640" cy="672" rx="292" ry="32" fill="none" stroke="#c8a24a" stroke-width="3" opacity="0.75"/>
+          <ellipse cx="640" cy="672" rx="238" ry="24" fill="#6e2b39"/>
+          <ellipse cx="640" cy="672" rx="150" ry="15" fill="none" stroke="#c8a24a" stroke-width="2" opacity="0.6"/>
+        </g>
+
+        <!-- window with moonlit harbour -->
+        <g id="art-window">
+          <path d="M84 404 V150 Q84 62 190 62 Q296 62 296 150 V404 Z" fill="#0d1a2e"/>
+          <path d="M96 404 V154 Q96 74 190 74 Q284 74 284 154 V404 Z" fill="url(#nightGrad)"/>
+          <circle cx="238" cy="132" r="52" fill="url(#moonGlow)"/>
+          <circle cx="238" cy="132" r="24" fill="#e9f1ff"/>
+          <circle cx="228" cy="124" r="5" fill="#c9d8ef"/>
+          <circle cx="248" cy="142" r="4" fill="#c9d8ef"/>
+          <g fill="#ffffff">
+            <circle class="twinkle" cx="130" cy="110" r="2.2"/><circle cx="168" cy="92" r="1.7"/>
+            <circle cx="150" cy="168" r="1.9"/><circle class="twinkle slow" cx="262" cy="196" r="1.8"/>
+            <circle cx="118" cy="220" r="1.6"/><circle class="twinkle" cx="205" cy="150" r="1.5"/>
+            <circle cx="270" cy="96" r="1.6"/><circle cx="140" cy="262" r="1.5"/>
+          </g>
+          <!-- harbour silhouette -->
+          <path d="M96 404 V356 L132 356 L140 332 L148 356 L196 356 L204 322 L212 356 L284 356 V404 Z" fill="#081222"/>
+          <g fill="#ffd98a">
+            <circle cx="122" cy="372" r="2.4"/><circle cx="160" cy="380" r="2.2"/>
+            <circle cx="228" cy="374" r="2.4"/><circle cx="256" cy="386" r="2"/>
+            <circle cx="188" cy="390" r="2"/>
+          </g>
+          <path d="M190 74 V404 M96 240 H284" stroke="#0d1a2e" stroke-width="10"/>
+          <path d="M84 404 V150 Q84 62 190 62 Q296 62 296 150 V404" fill="none" stroke="#3a2a16" stroke-width="12"/>
+          <rect x="66" y="400" width="248" height="16" rx="4" fill="url(#woodGrad)"/>
+          <!-- curtains -->
+          <path d="M84 66 Q120 190 104 400 L66 400 Q58 200 62 66 Z" fill="#5e2430" opacity="0.92"/>
+          <path d="M296 66 Q260 190 276 400 L314 400 Q322 200 318 66 Z" fill="#5e2430" opacity="0.92"/>
+          <!-- cat asleep on the sill -->
+          <g fill="#10151c">
+            <ellipse cx="238" cy="394" rx="34" ry="13"/>
+            <circle cx="266" cy="388" r="11"/>
+            <path d="M258 380 L254 368 L264 376 M272 379 L274 367 L280 377 Z"/>
+            <path d="M206 396 Q188 390 192 378" fill="none" stroke="#10151c" stroke-width="6" stroke-linecap="round"/>
+          </g>
+          <path d="M260 389 Q264 392 268 389" fill="none" stroke="#7d94b4" stroke-width="1.8" stroke-linecap="round"/>
+          <text x="282" y="362" font-family="Georgia, serif" font-size="17" font-style="italic" fill="#bcd6ff" opacity="0.75">z</text>
+          <text x="294" y="344" font-family="Georgia, serif" font-size="13" font-style="italic" fill="#bcd6ff" opacity="0.5">z</text>
+          <polygon points="110,404 284,404 470,594 240,594" fill="#bcd6ff" opacity="0.07"/>
+        </g>
+
+        <!-- grandfather clock, stopped -->
+        <g id="art-clock">
+          <rect x="338" y="118" width="84" height="472" rx="8" fill="url(#woodGrad)"/>
+          <rect x="330" y="106" width="100" height="26" rx="8" fill="#4c3018"/>
+          <circle cx="380" cy="182" r="40" fill="#e8ddc2"/>
+          <circle cx="380" cy="182" r="40" fill="none" stroke="url(#brassGrad)" stroke-width="6"/>
+          <g stroke="#3a2c18" stroke-width="3" stroke-linecap="round">
+            <path d="M380 150 V158 M380 206 V214 M348 182 H356 M404 182 H412"/>
+          </g>
+          <path d="M380 182 L380 156 M380 182 L402 194" stroke="#2a1e10" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="380" cy="182" r="5" fill="#2a1e10"/>
+          <rect x="356" y="238" width="48" height="240" rx="20" fill="#241608"/>
+          <rect x="356" y="238" width="48" height="240" rx="20" fill="none" stroke="#8a5f1e" stroke-width="3"/>
+          <path d="M380 248 V400" stroke="url(#brassGrad)" stroke-width="4"/>
+          <circle cx="380" cy="424" r="20" fill="url(#brassGrad)"/>
+          <rect x="330" y="566" width="100" height="28" rx="6" fill="#4c3018"/>
+        </g>
+
+        <!-- the painting: clue in plain sight -->
+        <g id="art-painting">
+          <rect x="462" y="82" width="276" height="252" rx="6" fill="url(#brassGrad)"/>
+          <rect x="476" y="96" width="248" height="224" fill="url(#nightGrad)"/>
+          <circle cx="668" cy="140" r="17" fill="#e9f1ff"/>
+          <g fill="#ffffff">
+            <circle cx="512" cy="128" r="2.4"/><circle cx="556" cy="112" r="1.8"/>
+            <circle cx="600" cy="136" r="2.1"/><circle cx="640" cy="108" r="1.6"/>
+            <circle cx="528" cy="172" r="1.7"/><circle cx="690" cy="190" r="1.8"/>
+            <circle cx="584" cy="186" r="1.5"/>
+          </g>
+          <path d="M476 320 V262 L520 262 L530 232 L540 262 L612 262 L622 224 L632 262 L724 262 V320 Z" fill="#0a1830"/>
+          <g fill="#ffd98a">
+            <circle cx="502" cy="282" r="2.6"/><circle cx="566" cy="290" r="2.4"/>
+            <circle cx="652" cy="284" r="2.6"/><circle cx="694" cy="296" r="2.2"/>
+            <circle cx="606" cy="300" r="2.2"/>
+          </g>
+          <path d="M476 320 Q560 306 640 316 T724 312 V320 Z" fill="#12294a"/>
+          <rect x="540" y="340" width="120" height="24" rx="4" fill="url(#brassGrad)"/>
+          <text x="600" y="357" text-anchor="middle" font-family="Georgia, serif" font-size="14" letter-spacing="1" fill="#2a1c08">HARBOUR · 1893</text>
+        </g>
+
+        <!-- wall safe with keypad -->
+        <g id="art-safe">
+          <rect x="762" y="196" width="128" height="146" rx="10" fill="url(#ironGrad)"/>
+          <rect x="762" y="196" width="128" height="146" rx="10" fill="none" stroke="#141a20" stroke-width="4"/>
+          <rect id="safe-door" x="774" y="208" width="104" height="122" rx="8" fill="#2c353e" stroke="#141a20" stroke-width="3"/>
+          <g id="safe-face">
+            <rect x="786" y="220" width="52" height="18" rx="3" fill="#0d2b1e"/>
+            <g id="safe-dots" fill="#57e6a3">
+              <circle cx="796" cy="229" r="3"/><circle cx="808" cy="229" r="3"/>
+              <circle cx="820" cy="229" r="3"/><circle cx="832" cy="229" r="3" opacity="0.25"/>
+            </g>
+            <g fill="#48525c">
+              <rect x="786" y="246" width="14" height="12" rx="2"/><rect x="805" y="246" width="14" height="12" rx="2"/><rect x="824" y="246" width="14" height="12" rx="2"/>
+              <rect x="786" y="263" width="14" height="12" rx="2"/><rect x="805" y="263" width="14" height="12" rx="2"/><rect x="824" y="263" width="14" height="12" rx="2"/>
+              <rect x="786" y="280" width="14" height="12" rx="2"/><rect x="805" y="280" width="14" height="12" rx="2"/><rect x="824" y="280" width="14" height="12" rx="2"/>
+            </g>
+            <circle cx="858" cy="270" r="13" fill="none" stroke="url(#brassGrad)" stroke-width="6"/>
+            <path d="M858 257 V283 M845 270 H871" stroke="url(#brassGrad)" stroke-width="5"/>
+          </g>
+          <g id="safe-open" hidden>
+            <rect x="780" y="214" width="92" height="110" rx="6" fill="#0a0e12"/>
+            <path d="M812 300 v-34 a14 14 0 1 1 28 0 v34" fill="none" stroke="#9fb4c4" stroke-width="7"/>
+            <rect x="800" y="292" width="52" height="24" rx="4" fill="url(#brassGrad)"/>
+          </g>
+        </g>
+
+        <!-- bookshelf with the hollow book -->
+        <g id="art-shelf">
+          <rect x="916" y="72" width="188" height="500" rx="6" fill="#3a2612"/>
+          <rect x="928" y="84" width="164" height="476" fill="#241608"/>
+          <g id="shelf-books"></g>
+          <rect x="928" y="196" width="164" height="10" fill="url(#woodGrad)"/>
+          <rect x="928" y="312" width="164" height="10" fill="url(#woodGrad)"/>
+          <rect x="928" y="428" width="164" height="10" fill="url(#woodGrad)"/>
+          <rect x="916" y="556" width="188" height="18" rx="4" fill="#4c3018"/>
+        </g>
+
+        <!-- the door: keyhole and three dials -->
+        <g id="art-door">
+          <rect x="1124" y="96" width="140" height="512" fill="#2e1d0c"/>
+          <g id="door-leaf">
+            <rect x="1136" y="108" width="116" height="500" fill="url(#doorGrad)"/>
+            <g fill="none" stroke="#3a2410" stroke-width="4">
+              <rect x="1152" y="128" width="84" height="150" rx="6"/>
+              <rect x="1152" y="300" width="84" height="120" rx="6"/>
+              <rect x="1152" y="466" width="84" height="116" rx="6"/>
+            </g>
+            <g id="door-dials">
+              <rect x="1148" y="428" width="92" height="34" rx="8" fill="url(#ironGrad)" stroke="#141a20" stroke-width="3"/>
+              <g font-family="Georgia, serif" font-size="22" fill="#e8c268" text-anchor="middle">
+                <text id="dial-face-0" x="1168" y="453">0</text>
+                <text id="dial-face-1" x="1194" y="453">0</text>
+                <text id="dial-face-2" x="1220" y="453">0</text>
+              </g>
+            </g>
+            <circle cx="1162" cy="398" r="11" fill="url(#brassGrad)"/>
+            <rect x="1184" y="384" width="26" height="44" rx="12" fill="url(#brassGrad)"/>
+            <circle id="door-keyhole" cx="1197" cy="398" r="6" fill="#1c1206"/>
+            <path d="M1197 398 L1192 416 H1202 Z" fill="#1c1206"/>
+          </g>
+          <g id="door-open" hidden>
+            <rect x="1136" y="108" width="116" height="500" fill="#f4e3b2"/>
+            <polygon points="1136,608 1252,608 1280,720 1080,720" fill="#f4e3b2" opacity="0.35"/>
+            <polygon points="1136,108 1180,140 1180,580 1136,608" fill="#5a3a20"/>
+          </g>
+        </g>
+
+        <!-- desk with lamp, papers, globe and the locked drawer -->
+        <g id="art-desk">
+          <ellipse cx="640" cy="636" rx="270" ry="22" fill="#000000" opacity="0.35"/>
+          <rect x="452" y="512" width="376" height="26" rx="6" fill="url(#woodGrad)"/>
+          <rect x="466" y="538" width="348" height="86" fill="#4c3018"/>
+          <rect x="466" y="538" width="348" height="86" fill="none" stroke="#2e1d0c" stroke-width="3"/>
+          <g id="drawer-front">
+            <rect x="556" y="550" width="168" height="62" rx="6" fill="#5f3d1e" stroke="#2e1d0c" stroke-width="3"/>
+            <rect x="626" y="572" width="28" height="18" rx="8" fill="url(#brassGrad)"/>
+            <circle id="drawer-keyhole" cx="640" cy="581" r="4.5" fill="#1c1206"/>
+          </g>
+          <g id="drawer-open" hidden>
+            <rect x="556" y="550" width="168" height="62" rx="6" fill="#160d04"/>
+            <rect x="566" y="586" width="148" height="30" rx="4" fill="#6e4827"/>
+            <rect x="584" y="560" width="52" height="34" rx="3" fill="#e8ddc2" transform="rotate(-6 610 577)"/>
+            <rect x="648" y="562" width="52" height="34" rx="3" fill="#d9c9a3" transform="rotate(5 674 579)"/>
+          </g>
+          <path d="M486 624 V664 M794 624 V664" stroke="#2e1d0c" stroke-width="14"/>
+          <!-- papers and chart on the desk -->
+          <g transform="rotate(-4 640 500)">
+            <rect x="566" y="478" width="150" height="40" rx="3" fill="#e8ddc2"/>
+            <path d="M580 492 Q630 478 700 490 M580 504 Q640 494 702 502" stroke="#8a7a52" stroke-width="2" fill="none"/>
+            <circle cx="606" cy="490" r="3" fill="#5e2430"/>
+            <path d="M606 490 L664 500" stroke="#5e2430" stroke-width="1.6" stroke-dasharray="4 3"/>
+          </g>
+          <rect x="724" y="492" width="34" height="22" rx="3" fill="#1c2a3a"/>
+          <circle cx="741" cy="500" r="6" fill="#0d1622"/>
+          <!-- globe -->
+          <g id="art-globe">
+            <path d="M792 512 L806 478 M792 512 L778 478" stroke="url(#brassGrad)" stroke-width="5"/>
+            <circle cx="792" cy="448" r="36" fill="#2a5a6e"/>
+            <path d="M766 428 Q786 414 800 430 Q788 446 770 442 Z M796 458 Q816 452 822 466 Q806 480 792 470 Z M762 460 Q774 472 786 464 Q776 452 762 460 Z" fill="#c8a24a" opacity="0.9"/>
+            <ellipse cx="792" cy="448" rx="36" ry="12" fill="none" stroke="#c8a24a" stroke-width="1.6" opacity="0.7"/>
+            <path d="M792 412 V484" stroke="#c8a24a" stroke-width="1.6" opacity="0.7"/>
+          </g>
+          <!-- lamp -->
+          <g id="art-lamp">
+            <circle id="lamp-halo" cx="512" cy="428" r="190" fill="url(#lampGlow)"/>
+            <path d="M512 512 V452" stroke="url(#brassGrad)" stroke-width="7"/>
+            <ellipse cx="512" cy="514" rx="30" ry="8" fill="url(#brassGrad)"/>
+            <path d="M478 452 L492 404 H532 L546 452 Q512 466 478 452 Z" fill="#7a3b2e"/>
+            <path d="M478 452 L492 404 H532 L546 452 Q512 466 478 452 Z" fill="none" stroke="#4c2118" stroke-width="3"/>
+            <ellipse cx="512" cy="452" rx="34" ry="8" fill="#ffd98a"/>
+          </g>
+        </g>
+
+        <!-- cobweb, floor books, a cold cup of tea: the room was lived in -->
+        <g stroke="#cfd8dc" stroke-opacity="0.35" fill="none">
+          <path d="M0 0 L86 10 M0 0 L64 44 M0 0 L30 78"/>
+          <path d="M22 3 Q26 22 12 40 M48 6 Q52 34 26 62 M74 9 Q76 44 40 80"/>
+        </g>
+        <g>
+          <rect x="876" y="640" width="86" height="17" rx="3" fill="#274b63"/>
+          <rect x="884" y="624" width="74" height="16" rx="3" fill="#6e2b39"/>
+          <rect x="892" y="609" width="60" height="15" rx="3" fill="#3d5a3a" transform="rotate(-3 922 616)"/>
+          <rect x="884" y="628" width="74" height="3" fill="#e8c268" opacity="0.6"/>
+        </g>
+        <g>
+          <ellipse cx="700" cy="510" rx="17" ry="4.5" fill="#d9c9a3"/>
+          <path d="M688 496 H712 L708 510 H692 Z" fill="#e8ddc2"/>
+          <path d="M712 499 Q722 502 712 507" fill="none" stroke="#e8ddc2" stroke-width="3"/>
+          <path d="M696 490 Q693 482 697 476 M705 490 Q702 482 706 476" fill="none" stroke="#cfd8dc" stroke-opacity="0.55" stroke-width="2.4" stroke-linecap="round"/>
+        </g>
+
+        <!-- vignette: the corners of the room fall away into dark -->
+        <rect x="0" y="0" width="1280" height="720" fill="url(#vignette)" pointer-events="none"/>
+
+        <!-- clickable hotspots -->
+        <g id="hotspots" fill="#ffffff">
+          <rect class="hotspot" data-action="window" data-label="Window" x="80" y="60" width="220" height="356" rx="18"/>
+          <rect class="hotspot" data-action="clock" data-label="Grandfather clock" x="330" y="104" width="100" height="492" rx="10"/>
+          <rect class="hotspot" data-action="painting" data-label="Painting" x="458" y="78" width="284" height="292" rx="10"/>
+          <rect class="hotspot" data-action="safe" data-label="Wall safe" x="758" y="192" width="136" height="154" rx="12"/>
+          <rect class="hotspot" data-action="shelf" data-label="Bookshelf" x="912" y="68" width="196" height="508" rx="10"/>
+          <rect class="hotspot" data-action="door" data-label="Locked door" x="1120" y="92" width="148" height="520" rx="10"/>
+          <rect class="hotspot" data-action="drawer" data-label="Desk drawer" x="548" y="542" width="184" height="78" rx="10"/>
+          <rect class="hotspot" data-action="desk" data-label="Desk" x="448" y="466" width="384" height="52" rx="10"/>
+          <rect class="hotspot" data-action="lamp" data-label="Lamp" x="468" y="394" width="88" height="124" rx="14"/>
+        </g>
+      </svg>
+      <div id="tooltip" hidden></div>
+
+      <!-- keypad close-up -->
+      <section id="overlay-keypad" class="overlay" hidden aria-label="Safe keypad">
+        <div class="panel panel-keypad">
+          <h2>Wall safe</h2>
+          <p class="panel-sub">Four digits. The brass handle waits.</p>
+          <div id="keypad-display" aria-live="polite"><span></span><span></span><span></span><span></span></div>
+          <div id="keypad-grid">
+            <button type="button" data-digit="1">1</button>
+            <button type="button" data-digit="2">2</button>
+            <button type="button" data-digit="3">3</button>
+            <button type="button" data-digit="4">4</button>
+            <button type="button" data-digit="5">5</button>
+            <button type="button" data-digit="6">6</button>
+            <button type="button" data-digit="7">7</button>
+            <button type="button" data-digit="8">8</button>
+            <button type="button" data-digit="9">9</button>
+            <button type="button" data-digit="C" class="key-util">Clear</button>
+            <button type="button" data-digit="0">0</button>
+            <button type="button" data-digit="E" class="key-enter">Open</button>
+          </div>
+          <button type="button" class="panel-close" data-close>Step back</button>
+        </div>
+      </section>
+
+      <!-- door dial close-up -->
+      <section id="overlay-door" class="overlay" hidden aria-label="Door lock">
+        <div class="panel panel-door">
+          <h2>The study door</h2>
+          <p class="panel-sub" id="door-sub">A heavy keyhole, and three brass dials above it.</p>
+          <div id="dial-row">
+            <div class="dial" data-dial="0">
+              <button type="button" class="dial-up" aria-label="Turn first dial up">▲</button>
+              <div class="dial-window"><span>0</span></div>
+              <button type="button" class="dial-down" aria-label="Turn first dial down">▼</button>
+            </div>
+            <div class="dial" data-dial="1">
+              <button type="button" class="dial-up" aria-label="Turn second dial up">▲</button>
+              <div class="dial-window"><span>0</span></div>
+              <button type="button" class="dial-down" aria-label="Turn second dial down">▼</button>
+            </div>
+            <div class="dial" data-dial="2">
+              <button type="button" class="dial-up" aria-label="Turn third dial up">▲</button>
+              <div class="dial-window"><span>0</span></div>
+              <button type="button" class="dial-down" aria-label="Turn third dial down">▼</button>
+            </div>
+          </div>
+          <button type="button" id="btn-door-key" class="big-action">Turn the iron key</button>
+          <button type="button" class="panel-close" data-close>Step back</button>
+        </div>
+      </section>
+
+      <!-- examine close-up -->
+      <section id="overlay-examine" class="overlay" hidden aria-label="Close look">
+        <div class="panel panel-examine">
+          <div id="examine-art"></div>
+          <h2 id="examine-title"></h2>
+          <p id="examine-text"></p>
+          <button type="button" class="panel-close" data-close>Put it down</button>
+        </div>
+      </section>
+
+      <!-- win -->
+      <section id="overlay-win" class="overlay" hidden aria-label="You escaped">
+        <div class="panel panel-win">
+          <p class="win-kicker">The door swings open</p>
+          <h2>You are out.</h2>
+          <p id="win-text">Cold harbour air, gulls somewhere in the dark, and the study door clicking shut behind you. Whatever the cartographer was hiding, it can keep its secrets until morning.</p>
+          <div id="win-stats"></div>
+          <button type="button" id="btn-again" class="big-action">Lock yourself in again</button>
+        </div>
+      </section>
+    </div>
+
+    <div id="message-bar" aria-live="polite">
+      <p id="message">The door clicked shut behind you and the key is gone. Lamplight, charts, and three locks between you and the harbour. Look around — click anything that catches your eye.</p>
+    </div>
+  </main>
+
+  <footer id="inventory-bar">
+    <span id="inventory-label">Found</span>
+    <div id="inventory"></div>
+    <span id="inventory-empty">Nothing yet. The room is keeping its secrets.</span>
+  </footer>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
